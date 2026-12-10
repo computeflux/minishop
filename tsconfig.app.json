@@ -24,5 +24,6 @@
   // SSR 入口（server.tsx / SsrApp.tsx / runner.ts / stubs）由 SSR 构建的 esbuild 编译，
   // 不参与客户端 bundle；其 Web3AuthProvider 经 vite alias 指向存根（无 config），
   // 若纳入客户端 tsc 会用真实 web3auth 类型报 "config is missing"。
-  "exclude": ["src/ssr/**"]
+// *.test.ts 由 bun test 运行（bun:test 类型不在客户端 tsc types 里），不纳入客户端构建
+  "exclude": ["src/ssr/**", "src/**/*.test.ts"]
 }

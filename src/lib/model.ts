@@ -1,5 +1,6 @@
 import type { ModelInfoV2 } from "@/contracts/tee/types/gateway";
 import i18n from "@/i18n";
+import { computeDiscount } from "./discount";
 
 /** API format keys used in URIS: 1=openai-chat, 2=anthropic, 3=google, 4=other */
 export const API_FORMAT_LABEL: Record<number, string> = {
@@ -17,6 +18,8 @@ export interface ModelMeta {
   listCachedPrice?: number;
   /** 输出原价 $/M（划线价，对应 outPrice） */
   listOutPrice?: number;
+  /** 限时折扣截止时间（epoch ms）；设置后商品卡显示倒计时 */
+  discountEndsAt?: number;
   /** 模型介绍 */
   description?: string;
   /** 排序权重（越大越靠前） */
@@ -39,6 +42,12 @@ export function parseModelMeta(meta?: string): ModelMeta {
       out.listCachedPrice = o.listCachedPrice;
     if (typeof o.listOutPrice === "number" && Number.isFinite(o.listOutPrice))
       out.listOutPrice = o.listOutPrice;
+    if (
+      typeof o.discountEndsAt === "number" &&
+      Number.isFinite(o.discountEndsAt) &&
+      o.discountEndsAt > 0
+    )
+      out.discountEndsAt = o.discountEndsAt;
     if (typeof o.description === "string" && o.description.trim())
       out.description = o.description;
     if (typeof o.sortWeight === "number" && Number.isFinite(o.sortWeight))
@@ -93,15 +102,13 @@ export function modalityLabel(m: number): string {
 }
 
 /** 折扣 — 当前价（链上 points）/ 原价（$/M）× 100，如 60 表示 60%。
- * 无原价（或原价/当前价非法、当前价 ≤ 0）时返回 null，调用方不显示折扣。 */
+ * 委托 discount.ts 的 computeDiscount：无原价、当前价非法、或当前价 ≥ 原价
+ *（没有优惠）时返回 null，调用方不显示折扣。 */
 export function discountPct(
   current: string | number | undefined | null,
   list: number | undefined,
 ): number | null {
-  if (list == null || list <= 0) return null;
-  const c = Number(current) / 1e6;
-  if (!Number.isFinite(c) || c <= 0) return null;
-  return (c / list) * 100;
+  return computeDiscount(current, list)?.pct ?? null;
 }
 
 /** Chain points (1e6) → display string. */

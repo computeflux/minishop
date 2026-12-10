@@ -12,6 +12,7 @@ import { toast } from "@/shared/lib/toast";
 import { useTranslation } from "react-i18next";
 import type { ModelInfoV2 } from "@/hooks/useShops";
 import { formatPoints, parseModelMeta, parseUris } from "@/lib/model";
+import { formatDiscountEndsInput, parseDiscountEndsInput } from "@/lib/discount";
 
 /**
  * 修改模型（上链）— 二次 modal，由 ModelRow「修改」触发。
@@ -52,6 +53,7 @@ export function EditModelModal({
   const [listInPrice, setListInPrice] = useState("");
   const [listCachedPrice, setListCachedPrice] = useState("");
   const [listOutPrice, setListOutPrice] = useState("");
+  const [discountEndsAt, setDiscountEndsAt] = useState("");
   const [description, setDescription] = useState("");
   const [sortWeight, setSortWeight] = useState("");
   const [callers, setCallers] = useState("");
@@ -76,6 +78,7 @@ export function EditModelModal({
     setListInPrice(meta.listInPrice != null ? String(meta.listInPrice) : "");
     setListCachedPrice(meta.listCachedPrice != null ? String(meta.listCachedPrice) : "");
     setListOutPrice(meta.listOutPrice != null ? String(meta.listOutPrice) : "");
+    setDiscountEndsAt(formatDiscountEndsInput(meta.discountEndsAt));
     setDescription(meta.description ?? "");
     setSortWeight(meta.sortWeight != null ? String(meta.sortWeight) : "");
     setCallers((meta.callers ?? []).join("\n"));
@@ -97,6 +100,9 @@ export function EditModelModal({
       if (listCachedPrice.trim() !== "" && Number.isFinite(listCachedPriceNum)) meta.listCachedPrice = listCachedPriceNum;
       const listOutPriceNum = Number(listOutPrice);
       if (listOutPrice.trim() !== "" && Number.isFinite(listOutPriceNum)) meta.listOutPrice = listOutPriceNum;
+      // 限时折扣截止时间（选填）：仅接受未来时间，过期值不写入
+      const endsMs = parseDiscountEndsInput(discountEndsAt);
+      if (endsMs != null && endsMs > Date.now()) meta.discountEndsAt = endsMs;
       const sortWeightNum = Number(sortWeight);
       if (sortWeight.trim() !== "" && Number.isFinite(sortWeightNum)) meta.sortWeight = sortWeightNum;
       if (description.trim()) meta.description = description.trim();
@@ -238,6 +244,13 @@ export function EditModelModal({
             />
           </Field>
         </div>
+        <Field label={t("minishop.model.discount_ends_label", "折扣截止时间（选填，限时折扣显示倒计时）")}>
+          <Input
+            type="datetime-local"
+            value={discountEndsAt}
+            onChange={(e) => setDiscountEndsAt(e.target.value)}
+          />
+        </Field>
         <Field label={t("minishop.model.endpoint_url", "端点 URL")} required>
           <Input
             placeholder="https://api.example.com/v1"

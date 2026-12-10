@@ -10,6 +10,7 @@ import { GatewayContractApi } from "@/contracts/tee/gateway";
 import { useWeb3Wallet } from "@/shared/hooks/useWeb3Wallet";
 import { toast } from "@/shared/lib/toast";
 import { useTranslation } from "react-i18next";
+import { parseDiscountEndsInput } from "@/lib/discount";
 
 /**
  * 添加模型（上链）— 二次 modal。
@@ -44,6 +45,7 @@ export function AddModelModal({
   const [listInPrice, setListInPrice] = useState("");
   const [listCachedPrice, setListCachedPrice] = useState("");
   const [listOutPrice, setListOutPrice] = useState("");
+  const [discountEndsAt, setDiscountEndsAt] = useState("");
   const [description, setDescription] = useState("");
   const [sortWeight, setSortWeight] = useState("");
   const [callers, setCallers] = useState("");
@@ -68,6 +70,9 @@ export function AddModelModal({
       if (listCachedPrice.trim() !== "" && Number.isFinite(listCachedPriceNum)) meta.listCachedPrice = listCachedPriceNum;
       const listOutPriceNum = Number(listOutPrice);
       if (listOutPrice.trim() !== "" && Number.isFinite(listOutPriceNum)) meta.listOutPrice = listOutPriceNum;
+      // 限时折扣截止时间（选填）：仅接受未来时间，过期值不写入
+      const endsMs = parseDiscountEndsInput(discountEndsAt);
+      if (endsMs != null && endsMs > Date.now()) meta.discountEndsAt = endsMs;
       const sortWeightNum = Number(sortWeight);
       if (sortWeight.trim() !== "" && Number.isFinite(sortWeightNum)) meta.sortWeight = sortWeightNum;
       if (description.trim()) meta.description = description.trim();
@@ -99,6 +104,7 @@ export function AddModelModal({
       setListInPrice("");
       setListCachedPrice("");
       setListOutPrice("");
+      setDiscountEndsAt("");
       setDescription("");
       setSortWeight("");
       setCallers("");
@@ -218,6 +224,13 @@ export function AddModelModal({
             />
           </Field>
         </div>
+        <Field label={t("minishop.model.discount_ends_label", "折扣截止时间（选填，限时折扣显示倒计时）")}>
+          <Input
+            type="datetime-local"
+            value={discountEndsAt}
+            onChange={(e) => setDiscountEndsAt(e.target.value)}
+          />
+        </Field>
         <Field label={t("minishop.model.endpoint_url", "端点 URL")} required>
           <Input
             placeholder="https://api.example.com/v1"

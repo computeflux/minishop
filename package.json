@@ -11,7 +11,8 @@
     "build:ssr": "vite build --mode ssr",
     "build:ssr:test": "vite build --mode ssr-test",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "bun test"
   },
   "dependencies": {
     "@computeflux/c2c-sdk": "file:../c2c/sdk",

@@ -18,8 +18,11 @@ import {
   modalityLabel,
   modelTypeLabel,
   parseUris,
+  parseModelMeta,
   ctxLabel,
 } from "@/lib/model";
+import { pickModelDiscount } from "@/lib/discount";
+import { DiscountBadge } from "@/features/shop/DiscountBadge";
 import { copyText, formatCredits } from "@/shared/utils";
 import { useTranslation } from "react-i18next";
 import { ModelIcon } from "@/ui/ModelIcon";
@@ -53,6 +56,9 @@ export function ModelDetailPanel({
     );
 
   const { model, provider } = data;
+  // 折扣（工作项 wi-1796829002-da84）：优先输入价对比原价，退回输出价
+  const meta = parseModelMeta(model.Meta);
+  const discount = pickModelDiscount(model, meta, id);
   const uris = parseUris(model.URIS);
   const endpointList = Object.entries(uris);
 
@@ -108,6 +114,12 @@ export function ModelDetailPanel({
         ) : null}
       </section>
 
+      {/* 折扣强化展示：大徽标 + 划线原价 + 节省金额 + 限时倒计时（A/B 变体） */}
+      {discount != null ? (
+        <div className="mt-4 border border-rose-500/20 bg-rose-500/[0.04] p-4">
+          <DiscountBadge discount={discount} modelId={id} endsAt={meta.discountEndsAt} />
+        </div>
+      ) : null}
       {/* Spec */}
       <StatsGrid
         className="mt-3"
