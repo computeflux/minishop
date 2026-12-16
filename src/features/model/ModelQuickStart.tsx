@@ -5,6 +5,7 @@ import { Button } from "@/ui/button";
 import { getTeeProviderBase } from "@/shared/config/api";
 import { resolveModelId } from "@/features/chat/useChatSession";
 import { useApiKeysModal } from "@/features/apiKeys/ApiKeysModal";
+import { buildCurlCommand, buildExportCommand, API_KEY_ENV } from "./quickStart";
 import { useTranslation } from "react-i18next";
 import type { ModelInfoV2 } from "@/hooks/useShops";
 
@@ -21,7 +22,7 @@ export function ModelQuickStart({
   providerName?: string | null;
 }) {
   const apiEndpoint = `${getTeeProviderBase()}/v1`;
-  const apiKeyEnv = "COMPUTEFLUX_API_KEY";
+  const apiKeyEnv = API_KEY_ENV;
   const { openApiKeys } = useApiKeysModal();
   const { t } = useTranslation();
   // 调用模型需用 provider/model 完整标识（如 MetaMaskBail/deepseek-flash）
@@ -63,26 +64,9 @@ response = client.chat.completions.create(
 
 print(response.choices[0].message.content)`;
 
-  const curlCode = `curl ${apiEndpoint}/chat/completions \\
-  -H "Content-Type: application/json" \\
-  -H "Authorization: Bearer $\${apiKeyEnv}" \\
-  -d '{
-    "model": "${modelId}",
-    "messages": [
-      {"role": "user", "content": "Hello, ComputeFlux!"}
-    ]
-  }'`;
-
-  const curlStreamCode = `curl -N ${apiEndpoint}/chat/completions \\
-  -H "Content-Type: application/json" \\
-  -H "Authorization: Bearer $\${apiKeyEnv}" \\
-  -d '{
-    "model": "${modelId}",
-    "stream": true,
-    "messages": [
-      {"role": "user", "content": "Hello, ComputeFlux!"}
-    ]
-  }'`;
+  // Bearer 渲染为 shell 环境变量 $COMPUTEFLUX_API_KEY（勿写 $$，会被展开为 PID）
+  const curlCode = buildCurlCommand({ endpoint: apiEndpoint, modelId });
+  const curlStreamCode = buildCurlCommand({ endpoint: apiEndpoint, modelId, stream: true });
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -107,7 +91,7 @@ print(response.choices[0].message.content)`;
               </Button>
             </div>
             <CodeBlock>
-              <code>{`export ${apiKeyEnv}=<your-computeflux-api-key>`}</code>
+              <code>{buildExportCommand()}</code>
             </CodeBlock>
           </QuickStep>
 
