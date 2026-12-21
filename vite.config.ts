@@ -53,8 +53,6 @@ export default defineConfig(({ mode }) => {
     resolve: {
       alias: {
         "@": path.resolve(__dirname, "./src"),
-        "@wetee/web3auth": path.resolve(__dirname, "../web3auth/src"),
-        "@wetee/web3auth/react": path.resolve(__dirname, "../web3auth/src/react.ts"),
         // @computeflux/c2c-sdk 根导出（index.ts）无 UI 依赖（react/react-query 仅在 ./react 子路径），
         // 指向 src 目录（目录索引解析到 index.ts，且 /react 子路径可正常解析），与 @wetee/web3auth 一致。
         "@computeflux/c2c-sdk": path.resolve(__dirname, "../c2c/sdk/src"),
@@ -84,13 +82,11 @@ export default defineConfig(({ mode }) => {
     return {
       ...common,
       // web3auth /react 服务端不兼容（useSyncExternalStore 无 getServerSnapshot）：指向 SSR 存根。
-      // 注意 alias 顺序：/react 必须在根 @wetee/web3auth 之前（避免前缀匹配落到真版）。
       resolve: {
         ...common.resolve,
         alias: {
           "@wetee/web3auth/react": path.resolve(__dirname, "./src/ssr/stubs/web3auth-react.tsx"),
           "@": path.resolve(__dirname, "./src"),
-          "@wetee/web3auth": path.resolve(__dirname, "../web3auth/src"),
           // 与客户端一致：c2c-sdk 指向源码目录（SSR 分支用全新 alias 对象覆盖，需单独补齐）
           "@computeflux/c2c-sdk": path.resolve(__dirname, "../c2c/sdk/src"),
           viem: path.resolve(__dirname, "node_modules/viem"),
@@ -129,10 +125,8 @@ export default defineConfig(({ mode }) => {
       fs: {
         // @computeflux/c2c-sdk 是 file: 本地链接依赖，symlink 解析到真实路径 apps/c2c/sdk，
         // 不在默认 allow 列表内，dev server 会 403（outside of Vite serving allow list）。
-        // 与 @wetee/web3auth 同理，显式加白名单。
         allow: [
           path.resolve(__dirname),
-          path.resolve(__dirname, "../web3auth"),
           path.resolve(__dirname, "../c2c/sdk"),
         ],
       },

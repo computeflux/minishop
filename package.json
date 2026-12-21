@@ -20,7 +20,7 @@
     "@polkadot/types": "^16.5.2",
     "@polkadot/util": "^14.0.3",
     "@tanstack/react-query": "^5.99.0",
-    "@wetee/web3auth": "file:../web3auth",
+    "@wetee/web3auth": "git+https://github.com/computeflux/web3auth.git",
     "blakejs": "^1.2.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

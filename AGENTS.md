@@ -109,7 +109,7 @@ SITE_URL=https://yourdomain.com DEFAULT_LOCALE=en bun run src/ssr/runner.ts   # 
 - **share-server**：Docker 多阶段构建（`bun build --target bun` → 0.72MB 单文件）。部署步骤见 `services/share-server/DEPLOYMENT.md`。
 - **dApp**：`npm run build` → 静态资源托管（nginx/OSS）。
 - **app SSR（Bun）**：`dist-ssr/server.js` 用 Bun 运行（`bun run src/ssr/runner.ts`）。
-- **app SSR（Docker）**：`docker build -f minishop/Dockerfile.ssr -t minishop-ssr:latest apps/`（**context = `apps/`**，因 `@wetee/web3auth` 是 `file:../web3auth` 本地依赖；`.env.ssr` 随 `minishop/` 拷入镜像注入 TEE 地址；运行时 `node:20` + `bun`，约 1.8GB）。运行：`docker run -p 3000:3000 -e SITE_URL=... -e DEFAULT_LOCALE=en -e TEE_TIMEOUT_MS=15000 minishop-ssr:latest`。与 share-server、OSS 静态资源一起放在 ECS/CDN 后，按 URL 前缀回源（见上）。
+- **app SSR（Docker）**：`docker build -f minishop/Dockerfile.ssr -t minishop-ssr:latest apps/`（**context = `apps/`**，因 `@computeflux/c2c-sdk` 是 `file:../c2c/sdk` 本地依赖；`.env.ssr` 随 `minishop/` 拷入镜像注入 TEE 地址；运行时 `node:20` + `bun`，约 1.8GB）。运行：`docker run -p 3000:3000 -e SITE_URL=... -e DEFAULT_LOCALE=en -e TEE_TIMEOUT_MS=15000 minishop-ssr:latest`。与 share-server、OSS 静态资源一起放在 ECS/CDN 后，按 URL 前缀回源（见上）。
 
 ## 脚本
 
